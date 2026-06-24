@@ -1,4 +1,4 @@
-const CACHE = '118ped-v1';
+const CACHE = '118ped-v2';
 const ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', e => {
@@ -19,12 +19,12 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
     caches.match(e.request).then(cached => {
-      const network = fetch(e.request).then(response => {
-        if (response && response.status === 200 && response.type === 'basic') {
-          const clone = response.clone();
+      const network = fetch(e.request).then(res => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const clone = res.clone();
           caches.open(CACHE).then(c => c.put(e.request, clone));
         }
-        return response;
+        return res;
       });
       return cached || network.catch(() => caches.match('./index.html'));
     })
