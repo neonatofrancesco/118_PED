@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="118 PED">
+<meta name="theme-color" content="#0a1628">
+<link rel="manifest" href="manifest.json">
+<title>118 PED</title>
+<style>
+:root {
+  --bg:#0a1628; --bg2:#0f1e36; --bg3:#162440; --card:#1a2d4a; --card2:#1f3556;
+  --border:#2a3f60; --text:#e8f0fe; --text2:#a8bbd8; --text3:#6b84a8;
+  --accent:#2d8ef5; --green:#38c974; --red:#e53e3e; --orange:#f6ad55;
+  --yellow:#f6e05e; --teal:#45d4bf;
+  --red-bg:rgba(229,62,62,0.12); --green-bg:rgba(56,201,116,0.12);
+  --orange-bg:rgba(246,173,85,0.12); --yellow-bg:rgba(246,224,94,0.12);
+  --teal-bg:rgba(69,212,191,0.12); --purple:#b794f4; --purple-bg:rgba(183,148,244,0.12);
+  --r:8px; --r2:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px}
+a,button,[onclick]{cursor:pointer;touch-action:manipulation}
+#app{display:flex;flex-direction:column;height:100%;max-width:480px;margin:0 auto;position:relative}
+#header{background:var(--bg2);padding:10px 14px 8px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);flex-shrink:0;padding-top:max(10px,env(safe-area-inset-top))}
+#header h1{font-size:17px;font-weight:700;color:var(--text);flex:1;cursor:pointer}
+#header h1 span{color:var(--teal)}
+.back-btn{background:none;border:none;color:var(--accent);font-size:14px;padding:4px 8px;border-radius:6px;display:none}
+#voice-fab{background:none;border:none;font-size:22px;padding:2px 6px;border-radius:8px;color:var(--text2)}
+#voice-fab.listening{color:var(--red);animation:fab-pulse 0.8s ease-in-out infinite}
+@keyframes fab-pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+
+/* Peso widget */
+#peso-bar{background:var(--bg3);padding:6px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border);flex-shrink:0}
+#peso-bar label{font-size:12px;color:var(--text2);white-space:nowrap}
+#peso-input{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:4px 8px;font-size:14px;width:70px;text-align:center}
+#peso-age-hint{font-size:11px;color:var(--teal);flex:1}
+#peso-clear{background:none;border:none;color:var(--text3);font-size:18px;padding:2px 6px}
+
+#content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 8px}
+#content::-webkit-scrollbar{display:none}
+#bottom-nav{background:var(--bg2);border-top:1px solid var(--border);display:flex;padding-bottom:max(4px,env(safe-area-inset-bottom));flex-shrink:0}
+.nav-btn{flex:1;background:none;border:none;color:var(--text3);padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;transition:color 0.15s}
+.nav-btn.active,.nav-btn:active{color:var(--accent)}
+.nav-icon{font-size:20px;line-height:1}
+
+/* PANELS */
+.panel{display:none}
+.panel.active{display:block}
+
+/* HOME */
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.home-card{background:var(--card);border-radius:var(--r2);padding:14px 12px;border:1px solid var(--border);cursor:pointer;touch-action:manipulation;transition:background 0.1s;-webkit-user-select:none;user-select:none}
+.home-card:active{background:var(--card2)}
+.home-card.full{grid-column:1/-1}
+.hc-icon{font-size:28px;margin-bottom:6px}
+.hc-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px}
+.hc-sub{font-size:11px;color:var(--text3)}
+.sec-title{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.6px;margin:14px 0 6px}
+.card{background:var(--card);border-radius:var(--r2);padding:14px;margin-bottom:10px;border:1px solid var(--border)}
+.card-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.card-body{font-size:12px;color:var(--text2);line-height:1.55}
+.red-border{border-color:rgba(229,62,62,0.5)}
+.orange-border{border-color:rgba(246,173,85,0.5)}
+.yellow-border{border-color:rgba(246,224,94,0.45)}
+.green-border{border-color:rgba(56,201,116,0.45)}
+.blue-border{border-color:rgba(45,142,245,0.5)}
+.teal-border{border-color:rgba(69,212,191,0.45)}
+.purple-border{border-color:rgba(183,148,244,0.5)}
+
+/* ALERTS & STEPS */
+.alert{border-radius:var(--r);padding:9px 12px;font-size:12px;margin-bottom:8px;line-height:1.5}
+.alert.red{background:var(--red-bg);border:1px solid rgba(229,62,62,0.3);color:#fca5a5}
+.alert.orange{background:var(--orange-bg);border:1px solid rgba(246,173,85,0.3);color:#fcd34d}
+.alert.green{background:var(--green-bg);border:1px solid rgba(56,201,116,0.3);color:#6ee7b7}
+.alert.yellow{background:var(--yellow-bg);border:1px solid rgba(246,224,94,0.3);color:var(--yellow)}
+.alert.teal{background:var(--teal-bg);border:1px solid rgba(69,212,191,0.3);color:var(--teal)}
+.alert.purple{background:var(--purple-bg);border:1px solid rgba(183,148,244,0.3);color:var(--purple)}
+.steps{list-style:none;margin:0}
+.step{display:flex;gap:10px;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--border)}
+.step:last-child{border-bottom:none}
+.step-n{width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.step-n.red{background:var(--red)}
+.step-n.green{background:var(--green)}
+.step-n.orange{background:var(--orange);color:#000}
+.step-text{font-size:12px;color:var(--text2);line-height:1.5;flex:1}
+.pill-group{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.drug{background:var(--green-bg);border:1px solid rgba(56,201,116,0.3);color:var(--green);border-radius:20px;padding:3px 9px;font-size:11px;font-weight:600}
+.drug.urgent{background:var(--red-bg);border-color:rgba(229,62,62,0.3);color:#fca5a5}
+.drug.warn{background:var(--orange-bg);border-color:rgba(246,173,85,0.3);color:var(--orange)}
+.drug.info{background:var(--teal-bg);border-color:rgba(69,212,191,0.3);color:var(--teal)}
+.drug-dose{background:var(--bg3);border:1px solid var(--border);color:var(--text2);border-radius:20px;padding:3px 9px;font-size:11px;margin-left:4px}
+.sev{font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;text-transform:uppercase}
+.sev.red{background:var(--red-bg);color:#fca5a5}
+.sev.orange{background:var(--orange-bg);color:var(--orange)}
+.sev.green{background:var(--green-bg);color:var(--green)}
+.sev.teal{background:var(--teal-bg);color:var(--teal)}
+
+/* PROTOCOLLI */
+.proto-item{background:var(--card);border-radius:var(--r2);padding:12px 14px;margin-bottom:8px;border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;gap:10px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.proto-item:active{background:var(--card2)}
+.proto-icon{font-size:22px;flex-shrink:0}
+.proto-name{font-size:13px;font-weight:700;color:var(--text)}
+.proto-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.detail-title{font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px}
+.detail-sub{font-size:12px;color:var(--text3);margin-bottom:12px}
+.back-btn{background:var(--bg3);border:1px solid var(--border);color:var(--accent);font-size:12px;padding:6px 12px;border-radius:20px;margin-bottom:12px;display:inline-block;touch-action:manipulation}
+
+/* FARMACI */
+.tab-bar{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;padding-bottom:2px}
+.tab{background:var(--bg3);border:1px solid var(--border);color:var(--text3);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:600;white-space:nowrap;flex-shrink:0;touch-action:manipulation}
+.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* Broselow band */
+.brose-band{display:flex;gap:4px;margin-bottom:10px;overflow-x:auto;padding-bottom:2px}
+.brose-item{border-radius:6px;padding:5px 8px;font-size:10px;font-weight:700;text-align:center;cursor:pointer;flex-shrink:0;touch-action:manipulation}
+
+/* SCALE */
+.scale-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.scale-row:last-child{border-bottom:none}
+.scale-val{font-weight:700;color:var(--accent);width:28px;flex-shrink:0}
+.scale-label{flex:1;color:var(--text2);font-size:12px}
+.gcs-total{font-size:20px;font-weight:700;color:var(--accent);text-align:center;padding:10px;background:var(--bg3);border-radius:var(--r);margin:8px 0}
+.gcs-interp{font-size:12px;color:var(--text2);text-align:center;padding-bottom:4px}
+.pat-cell{background:var(--bg3);border-radius:var(--r);padding:10px;margin-bottom:6px}
+.pat-label{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;margin-bottom:4px}
+.pat-sign{font-size:12px;color:var(--text2);padding:2px 0;border-bottom:1px solid var(--border)}
+.pat-sign:last-child{border-bottom:none}
+.croup-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
+.croup-row:last-child{border-bottom:none}
+.croup-sel{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.croup-opt{background:var(--bg3);border:1px solid var(--border);color:var(--text2);border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer;touch-action:manipulation}
+.croup-opt.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* CALCOLATORI */
+.calc-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.calc-label{font-size:12px;color:var(--text2);min-width:90px}
+.calc-input{background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:7px 10px;font-size:14px;width:100px;text-align:center}
+.calc-input:focus{outline:none;border-color:var(--accent)}
+.calc-result{background:var(--teal-bg);border:1px solid rgba(69,212,191,0.3);border-radius:var(--r);padding:10px 14px;margin-top:6px;font-size:13px;color:var(--teal);font-weight:600}
+.calc-result .calc-item{padding:3px 0;color:var(--text2);font-weight:400;font-size:12px}
+.calc-result .calc-item strong{color:var(--teal);font-weight:700}
+.calc-btn{background:var(--accent);border:none;color:#fff;border-radius:8px;padding:10px 20px;font-size:13px;font-weight:700;cursor:pointer;margin-top:4px;touch-action:manipulation}
+.calc-btn:active{opacity:0.85}
+.norm-table{width:100%;border-collapse:collapse;font-size:11px}
+.norm-table th{background:var(--bg3);color:var(--text3);padding:5px 6px;text-align:left;font-size:10px;text-transform:uppercase}
+.norm-table td{padding:5px 6px;border-bottom:1px solid var(--border);color:var(--text2)}
+.norm-table tr.highlight td{color:var(--teal);font-weight:700}
+
+/* CHECKLIST */
+.check-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.check-item:last-child{border-bottom:none}
+.check-box{width:20px;height:20px;border-radius:4px;border:2px solid var(--border);flex-shrink:0;margin-top:1px;transition:all 0.15s}
+.check-box.done{background:var(--green);border-color:var(--green)}
+.check-text{font-size:12px;color:var(--text2);line-height:1.5;flex:1}
+.check-text.done{color:var(--text3);text-decoration:line-through}
+.reset-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text3);border-radius:6px;padding:6px 14px;font-size:12px;cursor:pointer;margin-top:8px;width:100%;touch-action:manipulation}
+
+/* DOSE INLINE */
+.dose-inline{background:var(--teal-bg);border:1px solid rgba(69,212,191,0.3);border-radius:6px;padding:3px 8px;font-size:11px;color:var(--teal);font-weight:700;white-space:nowrap}
+.dose-inline.warn{background:var(--red-bg);border-color:rgba(229,62,62,0.3);color:#fca5a5}
+
+/* SEARCH */
+.search-result{display:flex;flex-direction:column;background:var(--card);border-radius:var(--r);padding:11px 13px;margin-bottom:7px;cursor:pointer;border:1px solid var(--border);touch-action:manipulation;width:100%;text-align:left}
+.search-result:active{background:var(--card2)}
+.sr-title{font-size:13px;font-weight:700;color:var(--text)}
+.sr-section{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* SEARCH INPUT */
+#search-wrap{position:relative;margin-bottom:10px}
+#search-input{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:24px;padding:8px 16px 8px 36px;font-size:13px;width:100%}
+#search-input::placeholder{color:var(--text3)}
+#search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px;pointer-events:none}
+
+/* TTS */
+.tts-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text3);border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;white-space:nowrap;flex-shrink:0;pointer-events:auto;position:relative;z-index:10}
+.tts-btn.speaking{color:var(--green);border-color:var(--green);animation:tts-pulse 1s ease-in-out infinite}
+@keyframes tts-pulse{0%,100%{box-shadow:0 0 0 0 rgba(56,201,116,0.4)}50%{box-shadow:0 0 0 5px rgba(56,201,116,0)}}
+
+/* METRO */
+.metro-btn{background:var(--yellow-bg);border:2px solid var(--yellow);color:var(--yellow);border-radius:8px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;width:100%;margin-top:8px;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:all 0.15s;pointer-events:auto;position:relative;z-index:10}
+.metro-btn.metro-active{background:var(--red-bg);border-color:var(--red);color:var(--red);animation:metro-pulse 0.545s ease-in-out infinite}
+@keyframes metro-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+
+/* TOAST */
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);padding:9px 18px;border-radius:20px;font-size:13px;font-weight:600;z-index:999;opacity:0;pointer-events:none;transition:opacity 0.2s;white-space:nowrap;max-width:90vw}
+#toast.toast-show{opacity:1}
+#toast.toast-green{background:var(--green-bg);border:1px solid var(--green);color:var(--green)}
+#toast.toast-orange{background:var(--orange-bg);border:1px solid var(--orange);color:var(--orange)}
+
+/* iOS pointer-events fix */
+.home-card > *,.card > *,.proto-item > *,.search-result > *,.check-item > *,.scale-row > * {pointer-events:none}
+.tts-btn,.metro-btn,.calc-btn,.reset-btn,.calc-input,.croup-opt,input,select,textarea,label,button {pointer-events:auto}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div id="header">
+    <button class="back-btn" id="back-btn" onclick="goBack()">← Indietro</button>
+    <h1 onclick="navTo('home')" style="cursor:pointer">👶 <span>118 PED</span></h1>
+    <button id="voice-fab" onclick="startVoiceCommand()">🎙️</button>
+  </div>
+
+  <!-- Peso rapido -->
+  <div id="peso-bar">
+    <label for="peso-input">Peso kg</label>
+    <input type="number" id="peso-input" class="calc-input" placeholder="—" min="0.5" max="80" step="0.5" oninput="onPesoChange()" style="width:70px;padding:3px 6px;font-size:13px">
+    <span id="peso-age-hint"></span>
+    <button id="peso-clear" onclick="clearPeso()" title="Cancella">✕</button>
+  </div>
+
+  <div id="content">
+
+    <!-- HOME -->
+    <div class="panel active" id="panel-home">
+      <div class="sec-title">Emergenze critiche</div>
+      <div class="home-grid">
+        <div class="home-card red-border full" role="button" onclick="openProto('rcp-ped')">
+          <div class="hc-icon">🛑</div>
+          <div class="hc-title">RCP Pediatrica / Neonatale</div>
+          <div class="hc-sub">PALS · NRP · lattante · bambino</div>
+        </div>
+        <div class="home-card red-border" role="button" onclick="openProto('shock')">
+          <div class="hc-icon">⚠️</div>
+          <div class="hc-title">Shock</div>
+          <div class="hc-sub">Ipovolemico · settico · anafilattico</div>
+        </div>
+        <div class="home-card orange-border" role="button" onclick="openProto('convulsioni')">
+          <div class="hc-icon">⚡</div>
+          <div class="hc-title">Stato epilettico</div>
+          <div class="hc-sub">Diazepam · Midazolam</div>
+        </div>
+        <div class="home-card orange-border" role="button" onclick="openProto('dispnea-ped')">
+          <div class="hc-icon">🫁</div>
+          <div class="hc-title">Distress resp.</div>
+          <div class="hc-sub">Croup · bronchiolite · asma</div>
+        </div>
+        <div class="home-card yellow-border" role="button" onclick="openProto('anafilassi-ped')">
+          <div class="hc-icon">🐝</div>
+          <div class="hc-title">Anafilassi</div>
+          <div class="hc-sub">Adrenalina IM · peso-dipendente</div>
+        </div>
+      </div>
+
+      <div class="sec-title">Accesso rapido</div>
+      <div class="card teal-border" role="button" onclick="navTo('calc')">
+        <div class="card-title">🧮 Calcolatori pediatrici</div>
+        <div class="card-body">Peso per età · dose farmaco · TET · fluidi · frequenze normali</div>
+      </div>
+      <div class="card blue-border" role="button" onclick="navTo('farmaci')">
+        <div class="card-title">💊 Farmaci con dosi/kg</div>
+        <div class="card-body">Adrenalina, atropina, midazolam, ketamina, fluidi — dosi calcolate sul peso inserito</div>
+      </div>
+      <div class="card purple-border" role="button" onclick="navTo('scale')">
+        <div class="card-title">📊 Scale di valutazione</div>
+        <div class="card-body">PAT · GCS pediatrico · AVPU · Score croup · Broselow</div>
+      </div>
+    </div>
+
+    <!-- PROTOCOLLI LIST -->
+    <div class="panel" id="panel-proto">
+      <div class="sec-title">Protocolli pediatrici</div>
+      <div id="proto-list"></div>
+    </div>
+
+    <!-- PROTO DETAIL -->
+    <div class="panel" id="panel-proto-detail">
+      <button class="back-btn" onclick="goProtoBack()">← Indietro</button>
+      <div id="proto-content"></div>
+    </div>
+
+    <!-- FARMACI -->
+    <div class="panel" id="panel-farmaci">
+      <div class="tab-bar" id="farm-tabs"></div>
+      <div id="peso-warning" style="display:none" class="alert orange" style="margin-bottom:8px">⚠️ Inserisci il <strong>peso del paziente</strong> nella barra in alto per calcolare le dosi.</div>
+      <div id="farmaci-content"></div>
+    </div>
+
+    <!-- SCALE -->
+    <div class="panel" id="panel-scale">
+      <div class="tab-bar">
+        <button class="tab active" onclick="scaleTab(0,this)">PAT</button>
+        <button class="tab" onclick="scaleTab(1,this)">GCS Ped.</button>
+        <button class="tab" onclick="scaleTab(2,this)">Croup</button>
+        <button class="tab" onclick="scaleTab(3,this)">Broselow</button>
+        <button class="tab" onclick="scaleTab(4,this)">AVPU</button>
+      </div>
+      <div id="scale-content"></div>
+    </div>
+
+    <!-- CALCOLATORI -->
+    <div class="panel" id="panel-calc">
+      <div class="tab-bar">
+        <button class="tab active" onclick="calcTab(0,this)">Peso/Età</button>
+        <button class="tab" onclick="calcTab(1,this)">Dosi</button>
+        <button class="tab" onclick="calcTab(2,this)">Fluidi</button>
+        <button class="tab" onclick="calcTab(3,this)">Frequenze</button>
+      </div>
+      <div id="calc-content"></div>
+    </div>
+
+    <!-- CHECKLIST -->
+    <div class="panel" id="panel-check">
+      <div class="tab-bar">
+        <button class="tab active" onclick="checkTab(0,this)">RSI Ped.</button>
+        <button class="tab" onclick="checkTab(1,this)">Accesso IO</button>
+        <button class="tab" onclick="checkTab(2,this)">Shock</button>
+      </div>
+      <div id="check-content"></div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="panel" id="panel-search">
+      <div class="sec-title">Risultati ricerca</div>
+      <div id="search-results"></div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- TOAST -->
+  <div id="toast"></div>
+
+  <!-- BOTTOM NAV -->
+  <div id="bottom-nav">
+    <button class="nav-btn active" id="nav-home" onclick="navTo('home')">
+      <div class="nav-icon">🏠</div><div>Home</div>
+    </button>
+    <button class="nav-btn" id="nav-proto" onclick="navTo('proto')">
+      <div class="nav-icon">📋</div><div>Protocolli</div>
+    </button>
+    <button class="nav-btn" id="nav-farmaci" onclick="navTo('farmaci')">
+      <div class="nav-icon">💊</div><div>Farmaci</div>
+    </button>
+    <button class="nav-btn" id="nav-scale" onclick="navTo('scale')">
+      <div class="nav-icon">📊</div><div>Scale</div>
+    </button>
+    <button class="nav-btn" id="nav-calc" onclick="navTo('calc')">
+      <div class="nav-icon">🧮</div><div>Calc</div>
+    </button>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ===== DATI FARMACI PEDIATRICI =====
+// Tutte le dosi sono per kg. La funzione dose(kg) calcola la dose assoluta.
+var FARMACI_PED = {
+  'Emergenza': [
+    {
+      name:'Adrenalina',
+      dose_kg:'0.01 mg/kg IV/IO',
+      dose_max:'1 mg/dose',
+      note:'RCP: diluire 0.1ml/kg di soluz 1:10.000 (0.1mg/ml). Anafilassi: 0.01mg/kg IM coscia (max 0.5mg). Ripeti ogni 3-5\'.',
+      calc: function(w){
+        var d = Math.min(w*0.01, 1).toFixed(2);
+        var vol = (d/0.1).toFixed(1); // ml di 1:10.000
+        var volIM = Math.min(w*0.01/1.0, 0.5).toFixed(2); // ml di 1:1.000 per IM
+        return 'IV/IO RCP: '+d+'mg = '+vol+'ml (sol 1:10.000)\nIM anafilassi: '+volIM+'ml (sol 1:1.000 non diluita)';
+      },
+      urgent:true
+    },
+    {
+      name:'Atropina',
+      dose_kg:'0.02 mg/kg IV/IO',
+      dose_max:'1 mg/dose (min 0.1 mg)',
+      note:'Bradicardia sintomatica. Min 0.1mg (paradosso con dosi sub-terapeutiche). Max singola 1mg.',
+      calc: function(w){
+        var d = Math.max(Math.min(w*0.02, 1), 0.1).toFixed(2);
+        return d+'mg IV/IO lento';
+      },
+      urgent:true
+    },
+    {
+      name:'Adenosina',
+      dose_kg:'0.1 mg/kg IV rapido',
+      dose_max:'6 mg prima dose · 12 mg seconda',
+      note:'TSV. Bolo periferico rapidissimo + flush 5-10ml SF. Se no risposta dopo 2\': 0.2mg/kg (max 12mg).',
+      calc: function(w){
+        var d1 = Math.min(w*0.1, 6).toFixed(1);
+        var d2 = Math.min(w*0.2, 12).toFixed(1);
+        return '1ª dose: '+d1+'mg bolo · 2ª dose: '+d2+'mg';
+      },
+      urgent:true
+    },
+    {
+      name:'Amiodarone',
+      dose_kg:'5 mg/kg IV/IO in 20-60\'',
+      dose_max:'300 mg/dose',
+      note:'FV/TV refrattaria o TSV stabile. NON mescolare con soluzione fisiologica. Diluire in glucosio 5%.',
+      calc: function(w){
+        var d = Math.min(w*5, 300).toFixed(0);
+        return d+'mg in glucosio 5% in 20-60min';
+      },
+      urgent:true
+    },
+    {
+      name:'Midazolam',
+      dose_kg:'0.1–0.2 mg/kg IV/IO · 0.2 mg/kg nasale/buccale',
+      dose_max:'5 mg/dose',
+      note:'Crisi epilettica: via nasale/buccale se no accesso. Sedazione: 0.05-0.1mg/kg titolato.',
+      calc: function(w){
+        var iv = Math.min(w*0.15, 5).toFixed(1);
+        var naso = Math.min(w*0.2, 5).toFixed(1);
+        return 'IV: '+iv+'mg · Nasale: '+naso+'mg';
+      },
+      urgent:false
+    },
+    {
+      name:'Diazepam',
+      dose_kg:'0.3 mg/kg IR · 0.2 mg/kg IV lento',
+      dose_max:'10 mg/dose',
+      note:'Crisi epilettica. Rettale (Microclisma): più rapido se no accesso. IV: lento, monit resp.',
+      calc: function(w){
+        var ir = Math.min(w*0.3, 10).toFixed(1);
+        var iv = Math.min(w*0.2, 10).toFixed(1);
+        return 'Rettale: '+ir+'mg · IV: '+iv+'mg lento';
+      },
+      urgent:false
+    },
+    {
+      name:'Glucosio 10%',
+      dose_kg:'2 ml/kg IV/IO',
+      dose_max:'50 ml/dose',
+      note:'Ipoglicemia. Neonato: glucosio 10%. Bambino >1 anno: glucosio 10% (preferito a 33% in emergenza ped).',
+      calc: function(w){
+        var vol = Math.min(w*2, 50).toFixed(0);
+        return vol+'ml glucosio 10% IV/IO lento';
+      },
+      urgent:false
+    },
+    {
+      name:'Naloxone',
+      dose_kg:'0.01 mg/kg IV/IO/IM',
+      dose_max:'0.4 mg/dose',
+      note:'Overdose oppioidi. Neonato da madre in terapia: 0.01mg/kg. Titola: può precipitare astinenza.',
+      calc: function(w){
+        var d = Math.min(w*0.01, 0.4).toFixed(3);
+        return d+'mg IV/IO/IM (ripetibile)';
+      },
+      urgent:false
+    }
+  ],
+  'Respiratori': [
+    {
+      name:'Salbutamolo neb.',
+      dose_kg:'< 20kg: 2.5mg · ≥ 20kg: 5mg',
+      dose_max:'5 mg/dose',
+      note:'Broncospasmo, asma acuta. Nebulizza in 3ml SF. Continuo se grave: 0.5mg/kg/h (max 15mg/h).',
+      calc: function(w){
+        return w < 20 ? '2.5mg nebulizzato in 3ml SF' : '5mg nebulizzato in 3ml SF';
+      },
+      urgent:false
+    },
+    {
+      name:'Adrenalina nebulizzata',
+      dose_kg:'0.5ml/kg della soluz 1:1.000',
+      dose_max:'5 ml/dose',
+      note:'Croup moderato-grave. Nebulizza non diluita. Effetto rapido ma transitorio (1-2h): sorveglia rebound.',
+      calc: function(w){
+        var vol = Math.min(w*0.5, 5).toFixed(1);
+        return vol+'ml adrenalina 1:1.000 neb (non diluita)';
+      },
+      urgent:false
+    },
+    {
+      name:'Desametasone',
+      dose_kg:'0.15–0.6 mg/kg PO/IM/IV',
+      dose_max:'10 mg/dose',
+      note:'Croup, laringite, broncospasmo. Dose croup: 0.6mg/kg PO (preferito). Effetto in 2-4h.',
+      calc: function(w){
+        var d = Math.min(w*0.6, 10).toFixed(1);
+        return d+'mg PO/IM (croup) oppure '+Math.min(w*0.15,10).toFixed(1)+'mg IV';
+      },
+      urgent:false
+    },
+    {
+      name:'Metilprednisolone',
+      dose_kg:'1–2 mg/kg IV/IM',
+      dose_max:'60 mg/dose',
+      note:'Asma grave, bronchiolite severa, shock anafilattico. Effetto in 4-6h.',
+      calc: function(w){
+        var d = Math.min(w*2, 60).toFixed(0);
+        return d+'mg IV/IM';
+      },
+      urgent:false
+    },
+    {
+      name:'Adrenalina IM (Anafilassi)',
+      dose_kg:'0.01 mg/kg IM coscia',
+      dose_max:'0.5 mg/dose',
+      note:'Anafilassi: IM coscia laterale (non IV). Soluzione 1:1.000 (1mg/ml). Ripeti ogni 5-15\' se necessario.',
+      calc: function(w){
+        var vol = Math.min(w*0.01/1.0, 0.5).toFixed(2);
+        var mg = (vol*1).toFixed(2);
+        return mg+'mg = '+vol+'ml sol 1:1.000 IM coscia';
+      },
+      urgent:true
+    }
+  ],
+  'Analgesia/Sedazione': [
+    {
+      name:'Ketamina',
+      dose_kg:'1–2 mg/kg IV · 4 mg/kg IM',
+      dose_max:'200 mg/dose',
+      note:'Sedazione/analgesia procedurale. Mantiene drive resp. e tono vascolare. Associa Midazolam 0.05mg/kg. Controindicata in ipertensione cranica.',
+      calc: function(w){
+        var iv = Math.min(w*1.5, 200).toFixed(0);
+        var im = Math.min(w*4, 200).toFixed(0);
+        return 'IV: '+iv+'mg lento · IM: '+im+'mg';
+      },
+      urgent:false
+    },
+    {
+      name:'Morfina',
+      dose_kg:'0.05–0.1 mg/kg IV lento',
+      dose_max:'5 mg/dose',
+      note:'Analgesia moderata-severa. Titola lentamente. Naloxone pronto. CI: neonato < 1 mese (preferire altri oppioidi).',
+      calc: function(w){
+        var d = Math.min(w*0.1, 5).toFixed(1);
+        return d+'mg IV lento (titolato)';
+      },
+      urgent:false
+    },
+    {
+      name:'Fentanyl',
+      dose_kg:'1–2 mcg/kg IV lento',
+      dose_max:'100 mcg/dose',
+      note:'Analgesia rapida/RSI. Onset 2-3 min. Cautela rigidità toracica ad alte dosi rapide.',
+      calc: function(w){
+        var d = Math.min(w*2, 100).toFixed(0);
+        return d+'mcg IV lento';
+      },
+      urgent:false
+    },
+    {
+      name:'Succinilcolina',
+      dose_kg:'1.5 mg/kg IV (< 1anno: 2 mg/kg)',
+      dose_max:'150 mg',
+      note:'RSI. Onset 45-60". CI: ustioni extensive, iperkaliemia, miopatia, trauma acuto midollo. Sempre atropina < 5anni.',
+      calc: function(w){
+        var d = Math.min(w*1.5, 150).toFixed(0);
+        return d+'mg IV (onset ~60")';
+      },
+      urgent:false
+    },
+    {
+      name:'Rocuronio',
+      dose_kg:'1.2 mg/kg IV (RSI)',
+      dose_max:'120 mg',
+      note:'RSI alternativa a succinilcolina. Reversal con Sugammadex 16mg/kg. Onset 60-75".',
+      calc: function(w){
+        var d = Math.min(w*1.2, 120).toFixed(0);
+        var sug = Math.min(w*16, 200).toFixed(0);
+        return d+'mg IV · Reversal sugammadex: '+sug+'mg';
+      },
+      urgent:false
+    }
+  ]
+};
+
+// ===== PROTOCOLLI PEDIATRICI =====
+var PROTOCOLS_PED = {
+  'rcp-ped': {
+    title:'🛑 RCP Pediatrica & Neonatale',
+    color:'red',
+    sub:'PALS · NRP · Lattante (<1a) · Bambino (1a–pubertà)',
+    content:`
+    <div class="alert red">🚨 Registra orario arresto: <strong>${new Date().toLocaleTimeString('it-IT')}</strong> · Attiva automedica SUBITO</div>
+    <div class="card red-border">
+      <div class="card-title">BLS Pediatrico – Sequenza</div>
+      <ul class="steps">
+        <li class="step"><div class="step-n red">1</div><div class="step-text"><strong>Sicurezza scena · Stimola</strong> – "Stai bene?" (bambino) / stimolazione plantare (lattante)</div></li>
+        <li class="step"><div class="step-n red">2</div><div class="step-text"><strong>Chiama aiuto</strong> – Attiva automedica. 2 soccorritori se possibile</div></li>
+        <li class="step"><div class="step-n red">3</div><div class="step-text"><strong>Apri vie aeree</strong> – Head-tilt/chin-lift (neutro nel lattante, iperesteso nel bambino). Controlla respiro max 10"</div></li>
+        <li class="step"><div class="step-n red">4</div><div class="step-text"><strong>5 ventilazioni di soccorso</strong> – Poi inizia RCP se no segni di vita</div></li>
+        <li class="step"><div class="step-n red">5</div><div class="step-text"><strong>RCP 15:2</strong> (2 soccorritori) · 30:2 (1 soccorritore) – Compressioni: profondità 1/3 del torace (≈4cm lattante, ≈5cm bambino)</div></li>
+        <li class="step"><div class="step-n red">6</div><div class="step-text"><strong>Frequenza</strong>: 100-120/min · Tecnica lattante: 2 pollici (2 socc) o 2 dita (1 socc)</div></li>
+        <li class="step"><div class="step-n red">7</div><div class="step-text"><strong>DAE appena disponibile</strong> – Usa pads pediatrici se disponibili (&lt;8 anni/&lt;25kg). Se no: pads adulto in posizione AP</div></li>
+      </ul>
+    </div>
+    <div class="card red-border">
+      <div class="card-title">ALS Pediatrico – Farmaci</div>
+      <ul class="steps">
+        <li class="step"><div class="step-n">1</div><div class="step-text"><strong>Accesso IV/IO</strong> – IO tibiale prossimale se IV non ottenuto in 60"</div></li>
+        <li class="step"><div class="step-n red">2</div><div class="step-text"><strong>Adrenalina 0.01mg/kg IV/IO</strong> ogni 3-5' (max 1mg/dose) – appena accesso disponibile</div></li>
+        <li class="step"><div class="step-n">3</div><div class="step-text"><strong>Amiodarone 5mg/kg IV/IO</strong> (max 300mg) per FV/TV refrattaria – dopo 3° shock</div></li>
+        <li class="step"><div class="step-n orange">4</div><div class="step-text"><strong>4H-4T</strong>: Ipossia, Ipovolemia, Ipotermia, Ipo/iperkaliemia · Pneumotorace, Tamponamento, Trombosi, Tossici</div></li>
+      </ul>
+      <div class="pill-group">
+        <span class="drug urgent">Adrenalina 0.01mg/kg IO/IV</span>
+        <span class="drug urgent">Amiodarone 5mg/kg</span>
+        <span class="drug info">NaCl 0.9% 20ml/kg per ipovolemia</span>
+      </div>
+    </div>
+    <div class="card orange-border">
+      <div class="card-title">NRP – Rianimazione Neonatale (prime 60")</div>
+      <ul class="steps">
+        <li class="step"><div class="step-n">1</div><div class="step-text"><strong>Calore · Posizione · Asciuga · Stimola</strong> – 30 secondi</div></li>
+        <li class="step"><div class="step-n">2</div><div class="step-text"><strong>Valuta</strong>: respiro/pianto – frequenza cardiaca (conta cordone o ascolta per 6") – tono</div></li>
+        <li class="step"><div class="step-n orange">3</div><div class="step-text"><strong>Se FC &lt;100</strong>: ventilazione a pressione positiva (VPP) 40-60/min con FiO₂ 21% (100% solo se FC &lt;60 dopo 30" VPP)</div></li>
+        <li class="step"><div class="step-n red">4</div><div class="step-text"><strong>Se FC &lt;60 dopo 30" VPP efficace</strong>: compressionie 3:1 · Intubazione · Adrenalina IO/EV 0.01-0.03mg/kg</div></li>
+      </ul>
+    </div>`
+  },
+  'shock': {
+    title:'⚠️ Shock Pediatrico',
+    color:'red',
+    sub:'Ipovolemico · settico · anafilattico · ostruttivo',
+    content:`
+    <div class="alert red">🔴 Shock pediatrico: FC elevata + perfusione ridotta ± ipotensione (TARDIVA nel bambino)</div>
+    <div class="card red-border">
+      <div class="card-title">Riconoscimento – Segni precoci</div>
+      <div class="card-body">
+        <strong>Tachicardia</strong> (spesso primo segno) · <strong>Tempo riempimento capillare &gt;2"</strong> · cute pallida/mottled · polsi periferici deboli · oligo-anuria · alterazione dello stato di coscienza<br>
+        <em>L'ipotensione è un segno TARDIVO: agisci PRIMA che compaia!</em>
+      </div>
+    </div>
+    <div class="card red-border">
+      <div class="card-title">Trattamento generale – Shock protocol</div>
+      <ul class="steps">
+        <li class="step"><div class="step-n red">1</div><div class="step-text"><strong>O₂ alto flusso</strong> – maschera non rebreathing 15L/min · prepara airway</div></li>
+        <li class="step"><div class="step-n red">2</div><div class="step-text"><strong>Accesso IV/IO immediato</strong> – IO se IV in &gt;60". Preleva ES (emocromo, glicemia, lattati, gruppoemotico)</div></li>
+        <li class="step"><div class="step-n red">3</div><div class="step-text"><strong>Bolo fluidi 20ml/kg NaCl 0.9%</strong> in 5-10'. Ripeti fino a 60ml/kg valutando risposta. STOP se segni di sovraccarico (rantoli, epatomegalia)</div></li>
+        <li class="step"><div class="step-n orange">4</div><div class="step-text"><strong>Se no risposta dopo 3 boli</strong>: considera vasopressori (noradrenalina/dopamina) su ordine medico · Attiva rianimatore</div></li>
+        <li class="step"><div class="step-n">5</div><div class="step-text"><strong>Monitoraggio continuo</strong>: FC, FR, SpO₂, PA, diuresi, stato di coscienza</div></li>
+        <li class="step"><div class="step-n orange">6</div><div class="step-text"><strong>Glicemia!</strong> Ipoglicemia comune nello shock pediatrico → Glucosio 10% 2ml/kg se &lt;60mg/dl</div></li>
+      </ul>
+    </div>
+    <div class="card orange-border">
+      <div class="card-title">Shock settico – Specificità</div>
+      <div class="card-body">Antibioticoterapia precoce (&lt;1h da diagnosi) su ordine medico · Emocolture prima degli antibiotici se possibile · Petecchie/porpora → sospetta meningococcemia → penicillina G 250.000 U/kg IV</div>
+    </div>
+    <div class="pill-group">
+      <span class="drug urgent">NaCl 0.9% 20ml/kg bolo</span>
+      <span class="drug info">Glucosio 10% 2ml/kg se ipoglicemia</span>
+    </div>`
+  },
+  'convulsioni': {
+    title:'⚡ Stato Epilettico Pediatrico',
+    color:'orange',
+    sub:'Midazolam · Diazepam · Lorazepam · Fenitoina',
+    content:`
+    <div class="alert yellow">⏱ Registra ora di inizio crisi. Stato epilettico = crisi &gt;5 min o 2 crisi senza ripresa coscienza</div>
+    <div class="card orange-border">
+      <div class="card-title">Trattamento per fasi temporali</div>
+      <ul class="steps">
+        <li class="step"><div class="step-n orange">0-5'</div><div class="step-text"><strong>ABC · posizione laterale di sicurezza · O₂</strong> · glicemia al letto · accesso IV/IO se possibile</div></li>
+        <li class="step"><div class="step-n orange">5-10'</div><div class="step-text"><strong>Benzodiazepina 1ª linea</strong><br>
+          • Midazolam 0.2mg/kg <em>nasale/buccale</em> (max 5mg) – preferito se no accesso<br>
+          • Diazepam 0.3mg/kg <em>rettale</em> (max 10mg) – alternativa senza accesso<br>
+          • Lorazepam 0.1mg/kg <em>IV/IO</em> (max 4mg) – se accesso disponibile</div></li>
+        <li class="step"><div class="step-n red">10-20'</div><div class="step-text"><strong>Se crisi persiste</strong>: ripeti benzodiazepina 1ª linea una volta (attendi almeno 5' prima di repetere)</div></li>
+        <li class="step"><div class="step-n red">20-40'</div><div class="step-text"><strong>Farmaco 2ª linea</strong> su ordine medico: Fenitoina 20mg/kg IV lento (max 1g), Fenobarbital 15-20mg/kg IV lento, Valproato 20-40mg/kg IV</div></li>
+        <li class="step"><div class="step-n red">&gt;40'</div><div class="step-text"><strong>Anestesia generale + intubazione</strong> – ospedale</div></li>
+      </ul>
+    </div>
+    <div class="alert red">⚠️ Monitoraggio respiratorio continuo dopo benzodiazepine – apnea possibile. Pallone Ambu e aspiratore PRONTI.</div>
+    <div class="pill-group">
+      <span class="drug warn">Midazolam 0.2mg/kg nasale (max 5mg)</span>
+      <span class="drug warn">Diazepam 0.3mg/kg rettale (max 10mg)</span>
+      <span class="drug info">Glucosio 10% 2ml/kg se ipoglicemia</span>
+    </div>`
+  },
+  'dispnea-ped': {
+    title:'🫁 Distress Respiratorio Pediatrico',
+    color:'orange',
+    sub:'Croup · bronchiolite · asma acuta · epiglottite · corpo estraneo',
+    content:`
+    <div class="alert teal">🔍 PAT: <strong>Work of breathing aumentato</strong> = rientramenti (sterno, intercostali, giugulare) + uso muscoli accessori + rantoli/stridore</div>
+    <div class="card teal-border">
+      <div class="card-title">Croup (laringotracheite virale)</div>
+      <div class="card-body"><strong>Stridore inspiratorio + tosse abbaiante + disfonia</strong> · peggiora la notte · tipicamente 6m-3anni<br>
+      Score Westley: usa tab Scale → Croup</div>
+      <ul class="steps">
+        <li class="step"><div class="step-n">1</div><div class="step-text"><strong>Lieve-moderato:</strong> Desametasone 0.6mg/kg PO (max 10mg) · mantieni calmo il bambino</div></li>
+        <li class="step"><div class="step-n orange">2</div><div class="step-text"><strong>Grave (stridore a riposo, retrazioni severe):</strong> Adrenalina neb 0.5ml/kg sol 1:1.000 (max 5ml) + Desametasone IV/IM</div></li>
+        <li class="step"><div class="step-n red">3</div><div class="step-text"><strong>Sorveglia rebound</strong> adrenalina neb a 2h · NON lasciare solo il bambino</div></li>
+      </ul>
+    </div>
+    <div class="card blue-border">
+      <div class="card-title">Bronchiolite (VRS – &lt;2 anni)</div>
+      <div class="card-body">Prevalentemente supportiva. <strong>O₂ se SpO₂ &lt;94%.</strong> Idratazione. Aspirazione secrezioni. Salbutamolo: scarsa evidenza ma tentare in bambini &gt;6mesi con storia atopica. CPAP se disponibile per casi gravi.</div>
+    </div>
+    <div class="card orange-border">
+      <div class="card-title">Asma acuta</div>
+      <ul class="steps">
+        <li class="step"><div class="step-n">1</div><div class="step-text"><strong>O₂ + Salbutamolo neb</strong> ogni 20' × 3: &lt;20kg → 2.5mg · ≥20kg → 5mg</div></li>
+        <li class="step"><div class="step-n orange">2</div><div class="step-text"><strong>Metilprednisolone</strong> 1-2mg/kg IV (max 60mg) o Desametasone 0.6mg/kg PO</div></li>
+        <li class="step"><div class="step-n red">3</div><div class="step-text"><strong>Grave:</strong> Adrenalina 0.01mg/kg IM + Solfato di magnesio 50mg/kg IV (max 2g) in 20' su ordine medico</div></li>
+      </ul>
+    </div>
+    <div class="alert red">🚨 Epiglottite: febbre alta + disfagia + scialorrea + postura "tripod" + stridore → NON esaminare la gola! NON agitare il bambino! O₂ e trasporto urgente con medico.</div>`
+  },
+  'anafilassi-ped': {
+    title:'🐝 Anafilassi Pediatrica',
+    color:'red',
+    sub:'Adrenalina IM · antistaminici · steroidi',
+    content:`
+    <div class="alert red">🚨 Diagnosi clinica: allergia nota/esposizione + 2 sistemi coinvolti (cute + resp/cardio) oppure ipotensione isolata</div>
+    <div class="card red-border">
+      <div class="card-title">Trattamento immediato</div>
+      <ul class="steps">
+        <li class="step"><div class="step-n red">1</div><div class="step-text"><strong>Adrenalina 0.01mg/kg IM coscia laterale</strong> (max 0.5mg) – via preferita, NON IV in primo approccio<br>Soluzione 1:1.000 (1mg/ml): volume = 0.01ml/kg (max 0.5ml)</div></li>
+        <li class="step"><div class="step-n red">2</div><div class="step-text"><strong>Posizione</strong>: supino + gambe sollevate (o seduto se distress resp.) · NON far camminare</div></li>
+        <li class="step"><div class="step-n red">3</div><div class="step-text"><strong>O₂ alto flusso</strong> · accesso venoso · monitoraggio continuo</div></li>
+        <li class="step"><div class="step-n orange">4</div><div class="step-text"><strong>Se no risposta in 5-15'</strong>: ripeti adrenalina IM · considera adrenalina IV diluita su ordine medico</div></li>
+        <li class="step"><div class="step-n">5</div><div class="step-text"><strong>Fluidi</strong>: NaCl 0.9% 20ml/kg bolo se ipotensione · Metilprednisolone 1-2mg/kg IV</div></li>
+        <li class="step"><div class="step-n">6</div><div class="step-text"><strong>Bifasica</strong>: sorveglia 4-8h dopo risoluzione (rebound fino al 20% dei casi)</div></li>
+      </ul>
+      <div class="pill-group">
+        <span class="drug urgent">Adrenalina 0.01mg/kg IM (max 0.5mg)</span>
+        <span class="drug">Metilprednisolone 1-2mg/kg IV</span>
+        <span class="drug info">NaCl 0.9% 20ml/kg se ipotensione</span>
+      </div>
+    </div>`
+  }
+};
+
+// ===== SCALE PEDIATRICHE =====
+var GCS_PED = {
+  E: [
+    {v:4,l:'Spontanea'},
+    {v:3,l:'Al suono / chiamata'},
+    {v:2,l:'Al dolore'},
+    {v:1,l:'Nessuna'}
+  ],
+  V: [
+    {v:5,l:'Orientato (≥2a) / Babbling (lattante)'},
+    {v:4,l:'Confuso (≥2a) / Pianto irritabile'},
+    {v:3,l:'Parole inappropiate / Pianto al dolore'},
+    {v:2,l:'Suoni incomprensibili / Gemiti'},
+    {v:1,l:'Nessuna risposta verbale'}
+  ],
+  M: [
+    {v:6,l:'Obbedisce ai comandi / Movimenti spontanei'},
+    {v:5,l:'Localizza il dolore'},
+    {v:4,l:'Ritira al dolore'},
+    {v:3,l:'Flessione anomala (decorticazione)'},
+    {v:2,l:'Estensione anomala (decerebrazione)'},
+    {v:1,l:'Nessuna risposta motoria'}
+  ]
+};
+
+// Parametri normali per età
+var NORMS = [
+  {label:'Neonato (0-1m)',   fc:'100-160', fr:'30-60', pas:'60-90',  pes:'3-4'},
+  {label:'Lattante (1-12m)', fc:'100-160', fr:'25-40', pas:'70-100', pes:'4-10'},
+  {label:'1-2 anni',         fc:'90-150',  fr:'20-30', pas:'80-110', pes:'10-14'},
+  {label:'2-5 anni',         fc:'80-140',  fr:'20-25', pas:'80-110', pes:'14-20'},
+  {label:'5-12 anni',        fc:'70-120',  fr:'15-20', pas:'90-120', pes:'18-40'},
+  {label:'>12 anni',         fc:'60-100',  fr:'12-18', pas:'100-130',pes:'40-70'}
+];
+
+// Broselow colors (weight ranges in kg)
+var BROSELOW = [
+  {col:'#808080',label:'Grigio',kg:'3-5',age:'Neonato',tet:'3.0-3.5',pad:'neonato'},
+  {col:'#ff69b4',label:'Rosa',  kg:'6-7',age:'3-5m',   tet:'3.5',    pad:'ped'},
+  {col:'#ff0000',label:'Rosso', kg:'8-9',age:'6-9m',   tet:'3.5-4.0',pad:'ped'},
+  {col:'#9400d3',label:'Viola', kg:'10-11',age:'9-18m',tet:'4.0',    pad:'ped'},
+  {col:'#ffff00',label:'Giallo',kg:'12-14',age:'2-3a', tet:'4.5',    pad:'ped'},
+  {col:'#ffffff',label:'Bianco',kg:'15-18',age:'4-5a', tet:'5.0',    pad:'ped'},
+  {col:'#0000ff',label:'Blu',   kg:'19-23',age:'6-7a', tet:'5.5',    pad:'ped'},
+  {col:'#ff8c00',label:'Arancio',kg:'24-29',age:'8-9a',tet:'6.0 cuffiato',pad:'ped/adulto'},
+  {col:'#00cc00',label:'Verde', kg:'30-36',age:'10-11a',tet:'6.5 cuffiato',pad:'adulto'}
+];
+
+// ===== CHECKLIST PEDIATRICHE =====
+var CHECKS_PED = [
+  {
+    name:'RSI Pediatrica',
+    items:[
+      'Pre-ossigenazione 3-5 min (maschera NRB 15L) · SpO₂ target >95%',
+      'Peso noto o stimato per età · Check taglia TET e profondità',
+      'Laringoscopio funzionante (lama retta lat. bambino piccolo)',
+      'TET: uncuffed < 8anni (formula: età/4+4) · cuffed: età/4+3.5',
+      'Aspiratore al capezzale acceso',
+      'Monitor: SpO₂, ECG, ETCO₂ se disponibile, PA',
+      'Accesso IV/IO pervio (IO se IV non ottenuto in 60")',
+      'ATROPINA 0.02mg/kg IV (min 0.1mg) se < 5 anni o uso succinilcolina',
+      'Farmaci preparati: ipnotico + miorilassante + sedazione mantenimento',
+      'Ipnotico: Ketamina 1-2mg/kg IV oppure Etomidato 0.3mg/kg',
+      'Miorilassante: Succinilcolina 1.5mg/kg (≤1a: 2mg/kg) oppure Rocuronio 1.2mg/kg',
+      'Pressione cricoidea: indica a team ma non obbligatoria',
+      'Laringoscopia: posizione neutra lattante / iperestensione bambino',
+      'Conferma: capnografia, SpO₂, MV bilat, Rx torace a destinazione',
+      'Fissaggio TET: profondità = (età/2 + 12)cm agli incisivi'
+    ]
+  },
+  {
+    name:'Accesso IO',
+    items:[
+      'Indicazione: accesso venoso fallito dopo 60" o condizione critica immediata',
+      'Sito 1ª scelta: tibia prossimale (2cm sotto tuberosità tibiale, faccia interna)',
+      'Alternativa: femore distale, omero prossimale, sterno (>12a)',
+      'DPI: guanti',
+      'Disinfettare cute',
+      'Ago IO: manuale o sistema EZ-IO (15mm <39kg, 25mm ≥39kg)',
+      'Inserzione perpendicolare all\'osso – sensazione di "pop" e riduzione resistenza',
+      'Conferma: ago in sede stabile, fluisce senza resistenza, no gonfiore sottocutaneo',
+      'Flushare con NaCl 0.9% 5-10ml e verificare pervietà',
+      'Fissare e proteggere il sito',
+      'Tutti i farmaci IV possono essere somministrati IO (incluso sangue)',
+      'Dolore da infusione: Lidocaina 1mg/kg IO (max 40mg) se paziente cosciente',
+      'Rimuovere entro 24h quando accesso venoso disponibile'
+    ]
+  },
+  {
+    name:'Shock pediatrico',
+    items:[
+      'Riconosci: tachicardia + TRC >2" + cute pallida/mottled + coscienza alterata',
+      'O₂ alto flusso – NRB 15L/min',
+      'Accesso IV o IO (se IV fallito in 60")',
+      'Glicemia SUBITO (ipoglicemia comune nello shock ped.)',
+      'Bolo 1: NaCl 0.9% 20ml/kg in 5-10\' (max 60ml/kg totali)',
+      'Rivaluta dopo ogni bolo: FC, TRC, PA, coscienza, rantoli',
+      'Se ipoglicemia: Glucosio 10% 2ml/kg IV/IO',
+      'Bolo 2 se necessario: NaCl 0.9% 20ml/kg',
+      'Bolo 3 se necessario: NaCl 0.9% 20ml/kg',
+      'Se no risposta a 60ml/kg totali: attiva rianimatore · vasopressori',
+      'Monitoraggio continuo: FC, PA, SpO₂, ETCO₂, diuresi'
+    ]
+  }
+];
+
+// ===== STATE =====
+var currentPanel = 'home';
+var prevPanel = 'home';
+var currentFarmTab = 0;
+var currentScaleTab = 0;
+var currentCheckTab = 0;
+var currentCalcTab = 0;
+var checkStates = {0:{},1:{},2:{}};
+var gcsSel = {E:0,V:0,M:0};
+var croupSel = {0:-1,1:-1,2:-1,3:-1,4:-1};
+var _peso = 0;
+
+// ===== PESO RAPIDO =====
+function onPesoChange() {
+  var v = parseFloat(document.getElementById('peso-input').value);
+  _peso = (!isNaN(v) && v > 0) ? v : 0;
+  var hint = document.getElementById('peso-age-hint');
+  if (_peso > 0) {
+    var age = pesoToAge(_peso);
+    hint.textContent = age ? ('~ ' + age) : '';
+  } else {
+    hint.textContent = '';
+  }
+  // refresh current panel if relevant
+  if (currentPanel === 'farmaci') renderFarmaci(currentFarmTab);
+  if (currentPanel === 'calc' && currentCalcTab === 1) renderCalc(1);
+}
+
+function clearPeso() {
+  document.getElementById('peso-input').value = '';
+  _peso = 0;
+  document.getElementById('peso-age-hint').textContent = '';
+  if (currentPanel === 'farmaci') renderFarmaci(currentFarmTab);
+}
+
+function pesoToAge(w) {
+  if (w < 3.5) return 'Pretermine';
+  if (w < 5) return 'Neonato';
+  if (w < 8) return '~3-6 mesi';
+  if (w < 11) return '~6-18 mesi';
+  if (w < 14) return '~2-3 anni';
+  if (w < 18) return '~4-5 anni';
+  if (w < 24) return '~6-7 anni';
+  if (w < 30) return '~8-9 anni';
+  if (w < 40) return '~10-12 anni';
+  return '≥12 anni';
+}
+
+// ===== NAV =====
+function navTo(panel) {
+  stopSpeech();
+  document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('back-btn').style.display = 'none';
+  document.getElementById('panel-' + panel).classList.add('active');
+  var nb = document.getElementById('nav-' + panel);
+  if (nb) nb.classList.add('active');
+  currentPanel = panel;
+  prevPanel = panel;
+  document.getElementById('content').scrollTop = 0;
+  initPanel(panel);
+}
+
+function initPanel(p) {
+  if (p === 'proto') renderProtoList();
+  if (p === 'farmaci') renderFarmaci(currentFarmTab);
+  if (p === 'scale') renderScale(currentScaleTab);
+  if (p === 'calc') renderCalc(currentCalcTab);
+  if (p === 'check') renderCheck(currentCheckTab);
+}
+
+function goBack() {
+  navTo(prevPanel === 'proto-detail' ? 'home' : prevPanel);
+}
+
+function openProto(id) {
+  prevPanel = currentPanel;
+  document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('panel-proto-detail').classList.add('active');
+  document.getElementById('back-btn').style.display = 'inline-block';
+  currentPanel = 'proto-detail';
+  document.getElementById('content').scrollTop = 0;
+  renderProto(id);
+}
+
+function goProtoBack() {
+  stopSpeech();
+  document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+  var target = (prevPanel === 'proto-detail' || prevPanel === 'home') ? 'proto' : prevPanel;
+  document.getElementById('panel-' + target).classList.add('active');
+  document.getElementById('back-btn').style.display = 'none';
+  var nb = document.getElementById('nav-' + target);
+  if (nb) {
+    document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.remove('active'); });
+    nb.classList.add('active');
+  }
+  currentPanel = target;
+  document.getElementById('content').scrollTop = 0;
+  if (target === 'proto') renderProtoList();
+}
+
+// ===== PROTO LIST =====
+function renderProtoList() {
+  var items = [
+    {id:'rcp-ped',    icon:'🛑', name:'RCP Pediatrica / Neonatale', sub:'PALS · NRP · BLS lattante · bambino'},
+    {id:'shock',      icon:'⚠️', name:'Shock pediatrico',            sub:'Ipovolemico · settico · anafilattico'},
+    {id:'convulsioni',icon:'⚡', name:'Stato epilettico',            sub:'Midazolam · Diazepam · fasi temporali'},
+    {id:'dispnea-ped',icon:'🫁', name:'Distress respiratorio',       sub:'Croup · bronchiolite · asma'},
+    {id:'anafilassi-ped',icon:'🐝',name:'Anafilassi',               sub:'Adrenalina IM · peso-dipendente'}
+  ];
+  var html = '';
+  items.forEach(function(it) {
+    html += '<div class="proto-item" role="button" onclick="openProto(\'' + it.id + '\')">' +
+      '<div class="proto-icon">' + it.icon + '</div>' +
+      '<div><div class="proto-name">' + it.name + '</div><div class="proto-sub">' + it.sub + '</div></div>' +
+      '</div>';
+  });
+  document.getElementById('proto-list').innerHTML = html;
+}
+
+function renderProto(id) {
+  var p = PROTOCOLS_PED[id];
+  if (!p) {
+    document.getElementById('proto-content').innerHTML = '<div class="alert orange">Protocollo non trovato</div>';
+    return;
+  }
+  document.getElementById('proto-content').innerHTML =
+    '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:4px">' +
+    '<div class="detail-title" style="margin-bottom:0;flex:1">' + p.title + '</div>' +
+    '<button class="tts-btn" onclick="speakProto(\'' + id + '\',this)">🔊 Leggi</button>' +
+    '</div>' +
+    '<div class="detail-sub">' + p.sub + '</div>' +
+    p.content;
+}
+
+// ===== FARMACI =====
+function farmTab(i) {
+  currentFarmTab = i;
+  renderFarmaci(i);
+}
+
+function renderFarmaci(i) {
+  var cats = Object.keys(FARMACI_PED);
+  // build tabs
+  var tabHtml = '';
+  cats.forEach(function(cat, idx) {
+    tabHtml += '<button class="tab' + (idx === i ? ' active' : '') + '" onclick="farmTab(' + idx + ')">' + cat + '</button>';
+  });
+  document.getElementById('farm-tabs').innerHTML = tabHtml;
+
+  var cat = cats[i] || cats[0];
+  var drugs = FARMACI_PED[cat];
+  var html = '';
+
+  var pesoWarn = document.getElementById('peso-warning');
+  if (!_peso) {
+    pesoWarn.style.display = 'block';
+  } else {
+    pesoWarn.style.display = 'none';
+  }
+
+  drugs.forEach(function(d, idx) {
+    var border = d.urgent ? 'red-border' : 'blue-border';
+    html += '<div class="card ' + border + '">';
+    html += '<div class="card-title" style="justify-content:space-between">';
+    html += '<span>' + (d.urgent ? '🚨 ' : '') + d.name + '</span>';
+    html += '<button class="tts-btn" onclick="speakDrug(' + i + ',' + idx + ',this)">🔊 Leggi</button>';
+    html += '</div>';
+    // dose genrica
+    html += '<div style="margin:4px 0"><span class="drug' + (d.urgent ? ' urgent' : '') + '">' + d.dose_kg + '</span>';
+    if (d.dose_max) html += '<span class="drug-dose">max ' + d.dose_max + '</span>';
+    html += '</div>';
+    // dose calcolata
+    if (_peso && d.calc) {
+      try {
+        var calc = d.calc(_peso);
+        html += '<div class="dose-inline" style="display:inline-block;margin:4px 0">⚖️ ' + _peso + 'kg → ' + calc + '</div>';
+      } catch(e) {}
+    }
+    html += '<div class="card-body" style="margin-top:6px">' + d.note + '</div>';
+    html += '</div>';
+  });
+  document.getElementById('farmaci-content').innerHTML = html;
+}
+
+// ===== SCALE =====
+function scaleTab(i, el) {
+  currentScaleTab = i;
+  document.querySelectorAll('#panel-scale .tab').forEach(function(t,j){ t.classList.toggle('active', j===i); });
+  renderScale(i);
+}
+
+function renderScale(i) {
+  var html = '';
+  if (i === 0) {
+    // PAT
+    html = '<div class="card teal-border"><div class="card-title">🔺 PAT – Pediatric Assessment Triangle</div>' +
+      '<div class="card-body" style="margin-bottom:8px">Valutazione visiva rapida in 30 secondi – PRIMA di toccare il paziente</div>';
+    html += '<div class="pat-cell"><div class="pat-label">A – Aspetto (Tono · Interattività · Sguardo · Pianto · Linguaggio)</div>';
+    ['Tono muscolare normale','Sguardo seguito/diretto','Pianto/vocalizzazione adeguata','Reattivo/interattivo','Consolabile'].forEach(function(s){
+      html += '<div class="pat-sign">' + s + '</div>';
+    });
+    html += '</div>';
+    html += '<div class="pat-cell"><div class="pat-label">B – Lavoro respiratorio</div>';
+    ['Suoni anomali (stridore, wheezing, gorgoglio)','Rientramenti (giugulare, intercostali, sterno)','Postura anomala (tripod)','Alitamento nasale','Uso muscoli accessori'].forEach(function(s){
+      html += '<div class="pat-sign">⚠️ ' + s + '</div>';
+    });
+    html += '</div>';
+    html += '<div class="pat-cell"><div class="pat-label">C – Circolo cutaneo</div>';
+    ['Pallore','Mottling (marezzatura)','Cianosi'].forEach(function(s){
+      html += '<div class="pat-sign">⚠️ ' + s + '</div>';
+    });
+    html += '</div>';
+    var pat_interp = [
+      {pat:'A↓ B ok C ok','interp':'Insufficienza SNC o metabolica','col':'orange'},
+      {pat:'A ok B↓ C ok','interp':'Insufficienza respiratoria','col':'orange'},
+      {pat:'A ok B ok C↓','interp':'Shock (compensato)','col':'orange'},
+      {pat:'A↓ B↓ C ok','interp':'Insufficienza cardio-resp.','col':'red'},
+      {pat:'A↓ B ok C↓','interp':'Shock scompensato','col':'red'},
+      {pat:'A↓ B↓ C↓','interp':'Arresto cardio-resp. imminente','col':'red'}
+    ];
+    html += '<div class="sec-title" style="margin-top:10px">Interpretazione PAT</div>';
+    pat_interp.forEach(function(r){
+      html += '<div class="alert '+r.col+'" style="margin-bottom:4px"><strong>'+r.pat+'</strong> → '+r.interp+'</div>';
+    });
+    html += '</div>';
+
+  } else if (i === 1) {
+    // GCS Pediatrico
+    html = '<div class="card blue-border"><div class="card-title">GCS Pediatrico modificato</div>';
+    var gcsTot = gcsSel.E + gcsSel.V + gcsSel.M;
+    html += '<div class="gcs-total">' + (gcsTot || '—') + ' / 15</div>';
+    if (gcsTot) {
+      var interp = gcsTot >= 13 ? 'Lieve (≥13)' : gcsTot >= 9 ? 'Moderato (9-12)' : 'Grave (≤8 → considera intubazione)';
+      html += '<div class="gcs-interp">' + interp + '</div>';
+    }
+    ['E','V','M'].forEach(function(ax){
+      var label = ax==='E'?'Apertura Occhi (E)':ax==='V'?'Risposta Verbale (V)':'Risposta Motoria (M)';
+      html += '<div class="sec-title">' + label + '</div>';
+      GCS_PED[ax].forEach(function(r){
+        var sel = gcsSel[ax] === r.v;
+        html += '<div class="scale-row" role="button" onclick="selGCS(\'' + ax + '\',' + r.v + ',this)">' +
+          '<div class="scale-val">' + r.v + '</div>' +
+          '<div class="scale-label">' + r.l + '</div>' +
+          '<div style="width:18px;height:18px;border-radius:50%;border:2px solid ' + (sel?'var(--accent)':'var(--text3)') + ';background:' + (sel?'var(--accent)':'transparent') + '" id="gcs'+ax+r.v+'"></div>' +
+          '</div>';
+      });
+    });
+    html += '</div>';
+
+  } else if (i === 2) {
+    // Croup score
+    html = '<div class="card teal-border"><div class="card-title">Score Croup – Westley</div>' +
+      '<div class="card-body" style="margin-bottom:8px">Seleziona il valore per ogni parametro</div>';
+    var croupItems = [
+      {label:'Stridore', opts:[{v:0,l:'Assente'},{v:1,l:'Con agitazione'},{v:2,l:'A riposo'}]},
+      {label:'Rientramenti', opts:[{v:0,l:'Assenti'},{v:1,l:'Lievi'},{v:2,l:'Moderati'},{v:3,l:'Gravi'}]},
+      {label:'Ingresso d\'aria', opts:[{v:0,l:'Normale'},{v:1,l:'Ridotto'},{v:2,l:'Molto ridotto'}]},
+      {label:'Cianosi', opts:[{v:0,l:'Assente'},{v:4,l:'Con agitazione'},{v:5,l:'A riposo'}]},
+      {label:'Coscienza', opts:[{v:0,l:'Normale'},{v:5,l:'Alterata'}]}
+    ];
+    var croupTot = 0;
+    croupItems.forEach(function(ci,ci_idx){
+      if (croupSel[ci_idx] >= 0) croupTot += croupSel[ci_idx];
+    });
+    html += '<div class="gcs-total">' + (Object.values(croupSel).some(function(v){return v>=0;}) ? croupTot : '—') + '</div>';
+    if (Object.values(croupSel).some(function(v){return v>=0;})) {
+      var ci = croupTot<=2?'Lieve – gestione domiciliare con desametasone PO':croupTot<=5?'Moderato – desametasone ± adrenalina neb':'Grave – adrenalina neb + desametasone IV/IM + trasporto urgente';
+      html += '<div class="gcs-interp">' + ci + '</div>';
+    }
+    croupItems.forEach(function(ci, ci_idx){
+      html += '<div class="croup-row"><div class="calc-label">' + ci.label + '</div><div class="croup-sel">';
+      ci.opts.forEach(function(opt){
+        var sel = croupSel[ci_idx] === opt.v;
+        html += '<button class="croup-opt' + (sel?' sel':'') + '" onclick="selCroup(' + ci_idx + ',' + opt.v + ',this)">' + opt.v + ' – ' + opt.l + '</button>';
+      });
+      html += '</div></div>';
+    });
+    html += '</div>';
+
+  } else if (i === 3) {
+    // Broselow
+    html = '<div class="sec-title">Nastro di Broselow – stima peso per lunghezza</div>';
+    BROSELOW.forEach(function(b){
+      var textCol = (b.col === '#ffff00' || b.col === '#ffffff' || b.col === '#ff69b4') ? '#000' : '#fff';
+      html += '<div style="background:' + b.col + ';color:' + textCol + ';border-radius:8px;padding:8px 12px;margin-bottom:6px">' +
+        '<div style="font-weight:700;font-size:13px">' + b.label + ' — ' + b.kg + ' kg (' + b.age + ')</div>' +
+        '<div style="font-size:11px;opacity:0.85">TET: ' + b.tet + ' · Pads: ' + b.pad + '</div>' +
+        '</div>';
+    });
+    html += '<div class="alert teal" style="margin-top:8px">Formula TET: Età/4 + 4 (uncuffed) · Età/4 + 3.5 (cuffed)<br>Profondità inserzione: Età/2 + 12 cm agli incisivi (>2aa)</div>';
+
+  } else if (i === 4) {
+    // AVPU
+    html = '<div class="card blue-border"><div class="card-title">AVPU Pediatrico</div>';
+    [
+      {v:'A',label:'Alert',col:'green',desc:'Sveglio, reattivo, occhi aperti spontaneamente'},
+      {v:'V',label:'Voice',col:'yellow',desc:'Risponde alla voce · occhi aperti alla chiamata'},
+      {v:'P',label:'Pain',col:'orange',desc:'Risponde solo al dolore · NO risposta alla voce'},
+      {v:'U',label:'Unresponsive',col:'red',desc:'Nessuna risposta a voce o dolore'}
+    ].forEach(function(r){
+      html += '<div class="alert '+r.col+'" style="margin-bottom:6px">' +
+        '<strong style="font-size:16px">' + r.v + '</strong> — ' + r.label + '<br>' +
+        '<span style="font-size:11px">' + r.desc + '</span></div>';
+    });
+    html += '<div class="alert orange" style="margin-top:8px">P o U → GCS ≤8 stimato → considera gestione avanzata vie aeree</div></div>';
+  }
+
+  document.getElementById('scale-content').innerHTML = html;
+}
+
+function selGCS(ax, v, el) {
+  gcsSel[ax] = v;
+  renderScale(1);
+}
+
+function selCroup(idx, v, el) {
+  croupSel[idx] = v;
+  renderScale(2);
+}
+
+// ===== CALCOLATORI =====
+function calcTab(i, el) {
+  currentCalcTab = i;
+  document.querySelectorAll('#panel-calc .tab').forEach(function(t,j){ t.classList.toggle('active', j===i); });
+  renderCalc(i);
+}
+
+function renderCalc(i) {
+  var html = '';
+  if (i === 0) {
+    // Peso per età
+    html = '<div class="card blue-border"><div class="card-title">Peso stimato per età</div>' +
+      '<div class="card-body" style="margin-bottom:10px">Formula Nelson: 1-10a → peso(kg) = età×2 + 8<br>Alternativa APLS: 1-5a → età×2+8 · 6-12a → età×3+7</div>' +
+      '<div class="calc-row"><label class="calc-label">Età (anni)</label>' +
+      '<input type="number" class="calc-input" id="inp-eta" placeholder="—" min="0" max="14" step="0.5" oninput="calcPeso()">' +
+      '</div>' +
+      '<div id="res-peso"></div></div>';
+    html += '<div class="card teal-border"><div class="card-title">Parametri normali per età</div>' +
+      '<table class="norm-table"><thead><tr><th>Età</th><th>FC /min</th><th>FR /min</th><th>PAS mmHg</th></tr></thead><tbody>';
+    NORMS.forEach(function(n){ html += '<tr><td>' + n.label + '</td><td>' + n.fc + '</td><td>' + n.fr + '</td><td>' + n.pas + '</td></tr>'; });
+    html += '</tbody></table></div>';
+
+  } else if (i === 1) {
+    // Dosi farmaci
+    html = '<div class="card teal-border"><div class="card-title">Dose farmaco × peso</div>';
+    if (!_peso) {
+      html += '<div class="alert orange">⚠️ Inserisci il peso nella barra in alto per usare questo calcolatore</div>';
+    } else {
+      html += '<div class="alert teal">⚖️ Peso inserito: <strong>' + _peso + ' kg</strong></div>';
+      var quickDrugs = [
+        {n:'Adrenalina RCP',   f:function(w){return Math.min(w*0.01,1).toFixed(2)+'mg IV/IO (='+Math.min(w*0.1,10).toFixed(1)+'ml sol 1:10.000)'}},
+        {n:'Adrenalina IM anaf.',f:function(w){return Math.min(w*0.01/1,0.5).toFixed(2)+'ml sol 1:1.000 IM coscia'}},
+        {n:'Atropina',          f:function(w){return Math.max(Math.min(w*0.02,1),0.1).toFixed(2)+'mg IV (min 0.1mg)'}},
+        {n:'Midazolam nasale',  f:function(w){return Math.min(w*0.2,5).toFixed(1)+'mg nasale/buccale'}},
+        {n:'Diazepam rettale',  f:function(w){return Math.min(w*0.3,10).toFixed(1)+'mg IR'}},
+        {n:'Glucosio 10%',      f:function(w){return Math.min(w*2,50).toFixed(0)+'ml IV/IO'}},
+        {n:'NaCl bolo fluidi',  f:function(w){return Math.min(w*20,500).toFixed(0)+'ml (20ml/kg)'}},
+        {n:'Ketamina IV',       f:function(w){return Math.min(w*1.5,200).toFixed(0)+'mg IV'}},
+        {n:'Succinilcolina RSI',f:function(w){return Math.min(w*1.5,150).toFixed(0)+'mg IV'}},
+        {n:'TET uncuffed (età stimata)', f:function(w){ var a = pesoToEta(w); return a ? ((a/4+4).toFixed(1)+' mm ID (profond. '+(a/2+12).toFixed(0)+'cm)') : '— (inserisci età)'; }}
+      ];
+      quickDrugs.forEach(function(d){
+        html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">' +
+          '<div style="font-size:12px;color:var(--text2)">' + d.n + '</div>' +
+          '<div class="dose-inline">' + d.f(_peso) + '</div>' +
+          '</div>';
+      });
+    }
+    html += '</div>';
+
+  } else if (i === 2) {
+    // Fluidi
+    html = '<div class="card blue-border"><div class="card-title">Calcolo fluidi di emergenza</div>' +
+      '<div class="calc-row"><label class="calc-label">Peso (kg)</label>' +
+      '<input type="number" class="calc-input" id="inp-fl-peso" placeholder="—" min="1" max="80" step="0.5" value="' + (_peso||'') + '" oninput="calcFluidi()">' +
+      '</div>' +
+      '<div id="res-fluidi"></div></div>' +
+      '<div class="card teal-border"><div class="card-title">Holliday-Segar – Mantenimento /24h</div>' +
+      '<div class="card-body" style="font-size:12px">0-10kg → 100ml/kg/24h<br>10-20kg → 1000ml + 50ml/kg sopra 10kg<br>>20kg → 1500ml + 20ml/kg sopra 20kg</div>' +
+      '<div class="calc-row" style="margin-top:8px"><label class="calc-label">Peso (kg)</label>' +
+      '<input type="number" class="calc-input" id="inp-mant-peso" placeholder="—" min="1" max="80" step="0.5" value="' + (_peso||'') + '" oninput="calcMaint()">' +
+      '</div><div id="res-maint"></div></div>';
+
+  } else if (i === 3) {
+    // Frequenze normali tabella
+    html = '<div class="card"><div class="card-title">Frequenze normali pediatriche</div>' +
+      '<table class="norm-table"><thead><tr><th>Età</th><th>FC</th><th>FR</th><th>PAS min</th></tr></thead><tbody>';
+    NORMS.forEach(function(n){ html += '<tr><td>' + n.label + '</td><td>' + n.fc + '</td><td>' + n.fr + '</td><td>' + n.pas.split('-')[0] + '</td></tr>'; });
+    html += '</tbody></table></div>' +
+      '<div class="card teal-border"><div class="card-title">Ipotensione per età (5° percentile)</div>' +
+      '<div class="card-body" style="font-size:12px">' +
+      'Neonato: PAS &lt;60mmHg<br>' +
+      '1-12 mesi: PAS &lt;70mmHg<br>' +
+      '1-10 anni: PAS &lt;(70 + età×2)mmHg<br>' +
+      '&gt;10 anni: PAS &lt;90mmHg' +
+      '</div></div>' +
+      '<div class="card orange-border"><div class="card-title">TRC – Tempo riempimento capillare</div>' +
+      '<div class="card-body">Normale: ≤2 sec · Prolungato: &gt;2 sec → shock fino a prova contraria</div></div>';
+  }
+
+  document.getElementById('calc-content').innerHTML = html;
+}
+
+function pesoToEta(w) {
+  // Stima età in anni dal peso (Nelson inversa)
+  if (w < 8) return null;
+  return Math.round((w - 8) / 2);
+}
+
+function calcPeso() {
+  var eta = parseFloat(document.getElementById('inp-eta').value);
+  var el = document.getElementById('res-peso');
+  if (!el) return;
+  if (isNaN(eta) || eta < 0) { el.innerHTML=''; return; }
+  var nelson = eta <= 10 ? Math.round(eta*2+8) : null;
+  var apls = eta <= 5 ? Math.round(eta*2+8) : eta <= 12 ? Math.round(eta*3+7) : null;
+  var html = '<div class="calc-result">';
+  if (nelson) html += '<div><strong>' + nelson + ' kg</strong> (Nelson: età×2+8)</div>';
+  if (apls && apls !== nelson) html += '<div class="calc-item">APLS: <strong>' + apls + ' kg</strong></div>';
+  if (eta >= 1 && eta <= 14) {
+    var tet = (eta/4+4).toFixed(1);
+    var tetC = (eta/4+3.5).toFixed(1);
+    var depth = (eta/2+12).toFixed(0);
+    html += '<div class="calc-item">TET uncuffed: <strong>' + tet + ' mm</strong> · cuffed: <strong>' + tetC + ' mm</strong></div>';
+    html += '<div class="calc-item">Profondità: <strong>' + depth + ' cm</strong> agli incisivi</div>';
+  }
+  html += '</div>';
+  el.innerHTML = html;
+  // Also update peso-bar
+  if (nelson && !_peso) {
+    document.getElementById('peso-age-hint').textContent = '~ stima ' + nelson + 'kg?';
+  }
+}
+
+function calcFluidi() {
+  var w = parseFloat(document.getElementById('inp-fl-peso').value);
+  var el = document.getElementById('res-fluidi');
+  if (!el || isNaN(w) || w <= 0) { if(el) el.innerHTML=''; return; }
+  var b1 = Math.round(w*20);
+  var b2 = Math.round(w*40);
+  var b3 = Math.round(w*60);
+  el.innerHTML = '<div class="calc-result">' +
+    '<div class="calc-item">Bolo 1 (20ml/kg): <strong>' + b1 + ' ml NaCl 0.9%</strong></div>' +
+    '<div class="calc-item">Bolo 1+2 (40ml/kg): <strong>' + b2 + ' ml totali</strong></div>' +
+    '<div class="calc-item">Bolo max (60ml/kg): <strong>' + b3 + ' ml totali</strong> – rivaluta poi vasopressori</div>' +
+    '</div>';
+}
+
+function calcMaint() {
+  var w = parseFloat(document.getElementById('inp-mant-peso').value);
+  var el = document.getElementById('res-maint');
+  if (!el || isNaN(w) || w <= 0) { if(el) el.innerHTML=''; return; }
+  var ml24;
+  if (w <= 10) ml24 = w * 100;
+  else if (w <= 20) ml24 = 1000 + (w-10)*50;
+  else ml24 = 1500 + (w-20)*20;
+  var mlh = (ml24/24).toFixed(0);
+  el.innerHTML = '<div class="calc-result">' +
+    '<div class="calc-item">Mantenimento 24h: <strong>' + Math.round(ml24) + ' ml</strong></div>' +
+    '<div class="calc-item">Velocità infusione: <strong>' + mlh + ' ml/h</strong></div>' +
+    '</div>';
+}
+
+// ===== CHECKLIST =====
+function checkTab(i, el) {
+  currentCheckTab = i;
+  document.querySelectorAll('#panel-check .tab').forEach(function(t,j){ t.classList.toggle('active', j===i); });
+  renderCheck(i);
+}
+
+function renderCheck(i) {
+  if (!checkStates[i]) checkStates[i] = {};
+  var ck = CHECKS_PED[i];
+  var html = '<div class="detail-title" style="margin-bottom:8px">' + ck.name + '</div>';
+  ck.items.forEach(function(item, j) {
+    var done = checkStates[i][j];
+    html += '<div class="check-item" role="button" onclick="toggleCheck(' + i + ',' + j + ')">' +
+      '<div class="check-box' + (done?' done':'') + '" id="cb'+i+'_'+j+'"></div>' +
+      '<div class="check-text' + (done?' done':'') + '" id="ct'+i+'_'+j+'">' + item + '</div>' +
+      '</div>';
+  });
+  html += '<button class="reset-btn" onclick="resetCheck(' + i + ')">↺ Reset checklist</button>';
+  document.getElementById('check-content').innerHTML = html;
+}
+
+function toggleCheck(i, j) {
+  if (!checkStates[i]) checkStates[i] = {};
+  checkStates[i][j] = !checkStates[i][j];
+  var box = document.getElementById('cb'+i+'_'+j);
+  var txt = document.getElementById('ct'+i+'_'+j);
+  if (box) box.className = 'check-box' + (checkStates[i][j]?' done':'');
+  if (txt) txt.className = 'check-text' + (checkStates[i][j]?' done':'');
+}
+
+function resetCheck(i) {
+  checkStates[i] = {};
+  renderCheck(i);
+}
+
+// ===== SEARCH =====
+var SEARCH_INDEX_PED = [
+  {q:'rcp arresto cardiaco bambino lattante neonato',action:function(){openProto('rcp-ped');},title:'RCP Pediatrica',sec:'Protocolli'},
+  {q:'shock ipovolemia settico anafilattico bambino',action:function(){openProto('shock');},title:'Shock pediatrico',sec:'Protocolli'},
+  {q:'convulsioni epilessia stato epilettico midazolam diazepam',action:function(){openProto('convulsioni');},title:'Stato epilettico',sec:'Protocolli'},
+  {q:'dispnea croup bronchiolite asma bambino stridore',action:function(){openProto('dispnea-ped');},title:'Distress respiratorio',sec:'Protocolli'},
+  {q:'anafilassi allergia adrenalina bambino',action:function(){openProto('anafilassi-ped');},title:'Anafilassi pediatrica',sec:'Protocolli'},
+  {q:'farmaci dosi peso bambino pediatria',action:function(){navTo('farmaci');},title:'Farmaci dosi/kg',sec:'Farmaci'},
+  {q:'adrenalina rcp dose bambino',action:function(){navTo('farmaci');},title:'Adrenalina (farmaci)',sec:'Farmaci'},
+  {q:'midazolam diazepam crisi convulsioni dose',action:function(){navTo('farmaci');},title:'Midazolam / Diazepam',sec:'Farmaci'},
+  {q:'pat pediatric assessment triangle',action:function(){navTo('scale');},title:'PAT – Valutazione',sec:'Scale'},
+  {q:'gcs glasgow coscienza pediatrico',action:function(){navTo('scale');setTimeout(function(){scaleTab(1,null);},100);},title:'GCS Pediatrico',sec:'Scale'},
+  {q:'croup score westley laringite stridore',action:function(){navTo('scale');setTimeout(function(){scaleTab(2,null);},100);},title:'Score Croup',sec:'Scale'},
+  {q:'broselow nastro colore peso',action:function(){navTo('scale');setTimeout(function(){scaleTab(3,null);},100);},title:'Broselow',sec:'Scale'},
+  {q:'peso età bambino stima calcolatore',action:function(){navTo('calc');},title:'Peso per età',sec:'Calc'},
+  {q:'fluidi bolo emergenza pediatrico',action:function(){navTo('calc');setTimeout(function(){calcTab(1,null);},100);},title:'Calcolo fluidi',sec:'Calc'},
+  {q:'tet tubo intubazione size bambino',action:function(){navTo('calc');},title:'TET size / profondità',sec:'Calc'},
+  {q:'rsi intubazione rapida sequenza bambino',action:function(){navTo('check');},title:'Checklist RSI Ped.',sec:'Checklist'},
+  {q:'io intraosseo accesso tibiale bambino',action:function(){navTo('check');setTimeout(function(){checkTab(1,null);},100);},title:'Accesso IO',sec:'Checklist'},
+  {q:'frequenze normali fc fr bambino',action:function(){navTo('calc');setTimeout(function(){calcTab(3,null);},100);},title:'Frequenze normali',sec:'Calc'}
+];
+
+document.getElementById('search-input') && document.getElementById('search-input').addEventListener('input', function() {
+  var q = this.value.trim().toLowerCase();
+  if (!q) { hideSearch(); return; }
+  document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('panel-search').classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.remove('active'); });
+  var results = SEARCH_INDEX_PED.filter(function(r){ return r.q.indexOf(q)!==-1 || r.title.toLowerCase().indexOf(q)!==-1; });
+  var el = document.getElementById('search-results');
+  if (!results.length) { el.innerHTML='<div class="alert orange">Nessun risultato per "'+q+'"</div>'; return; }
+  var html = '';
+  results.forEach(function(r,i){
+    html += '<button class="search-result" onclick="searchGo('+i+',\''+q+'\')"><div class="sr-title">'+r.title+'</div><div class="sr-section">'+r.sec+'</div></button>';
+  });
+  el.innerHTML = html;
+  window._searchResultsPED = results;
+});
+
+function searchGo(i, q) {
+  var results = SEARCH_INDEX_PED.filter(function(r){ return r.q.indexOf(q)!==-1 || r.title.toLowerCase().indexOf(q)!==-1; });
+  if (document.getElementById('search-input')) document.getElementById('search-input').value = '';
+  hideSearch();
+  if (results[i]) results[i].action();
+}
+
+function hideSearch() {
+  if (document.getElementById('panel-search').classList.contains('active')) {
+    document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+    document.getElementById('panel-' + currentPanel).classList.add('active');
+    var nb = document.getElementById('nav-' + currentPanel);
+    if (nb) { document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.remove('active'); }); nb.classList.add('active'); }
+  }
+}
+
+// ===== TTS =====
+var _ttsCurrentBtn = null;
+
+function speakText(text, btn) {
+  try {
+    if (!window.speechSynthesis) { showToast('⚠️ TTS non supportato', 'orange'); return; }
+    if (_ttsCurrentBtn === btn && window.speechSynthesis.speaking) {
+      window.speechSynthesis.cancel(); _ttsClearState(); return;
+    }
+    window.speechSynthesis.cancel(); _ttsClearState();
+    var utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'it-IT'; utter.rate = 0.9; utter.pitch = 1.0;
+    utter.onstart = function() { _ttsCurrentBtn = btn; if (btn) { btn.classList.add('speaking'); btn.textContent='⏹ Stop'; } };
+    utter.onend = function() { _ttsClearState(); };
+    utter.onerror = function() { _ttsClearState(); };
+    window.speechSynthesis.speak(utter);
+  } catch(e) { console.warn('TTS error:',e); _ttsClearState(); showToast('⚠️ Errore TTS','orange'); }
+}
+
+function _ttsClearState() {
+  if (_ttsCurrentBtn) { _ttsCurrentBtn.classList.remove('speaking'); _ttsCurrentBtn.textContent = '🔊 Leggi'; }
+  _ttsCurrentBtn = null;
+}
+
+function stopSpeech() {
+  try { if (window.speechSynthesis && window.speechSynthesis.speaking) window.speechSynthesis.cancel(); } catch(e){}
+  _ttsClearState();
+}
+
+function speakDrug(catIdx, drugIdx, btn) {
+  var cats = Object.keys(FARMACI_PED);
+  var cat = cats[catIdx];
+  var d = FARMACI_PED[cat] && FARMACI_PED[cat][drugIdx];
+  if (!d) return;
+  var text = d.name + '. Dose: ' + d.dose_kg + '. Max: ' + (d.dose_max||'') + '. Note: ' + d.note;
+  if (_peso && d.calc) {
+    try { text += '. Per ' + _peso + 'kg: ' + d.calc(_peso); } catch(e){}
+  }
+  speakText(text, btn);
+}
+
+function speakProto(id, btn) {
+  var p = PROTOCOLS_PED[id];
+  if (!p) return;
+  var tmp = document.createElement('div');
+  tmp.innerHTML = p.content;
+  var plain = (tmp.textContent || tmp.innerText || '').replace(/\s+/g,' ').trim();
+  speakText(p.title + '. ' + p.sub + '. ' + plain, btn);
+}
+
+// ===== VOICE COMMANDS =====
+var _sttActive = false;
+var _sttRec = null;
+
+function startVoiceCommand() {
+  try {
+    var fab = document.getElementById('voice-fab');
+    if (_sttActive) {
+      if (_sttRec) { try { _sttRec.abort(); } catch(e){} }
+      _sttActive = false;
+      if (fab) { fab.classList.remove('listening'); fab.textContent = '🎙️'; }
+      return;
+    }
+    if (!navigator.onLine) { showToast('⚠️ Comandi vocali non disponibili offline','orange'); return; }
+    var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) { alert('Comandi vocali non supportati o bloccati da iOS in questa modalità.'); return; }
+    var rec;
+    try { rec = new SpeechRec(); } catch(e) { alert('Comandi vocali non supportati o bloccati da iOS in questa modalità.'); return; }
+    _sttRec = rec;
+    rec.lang = 'it-IT'; rec.interimResults = false; rec.maxAlternatives = 1;
+    rec.onstart = function() { _sttActive=true; if(fab){fab.classList.add('listening');fab.textContent='🛑';} };
+    rec.onresult = function(e) { _processVoicePED(e.results[0][0].transcript.toLowerCase()); };
+    rec.onend = function() { _sttActive=false; if(fab){fab.classList.remove('listening');fab.textContent='🎙️';} _sttRec=null; };
+    rec.onerror = function(e) { _sttActive=false; if(fab){fab.classList.remove('listening');fab.textContent='🎙️';} _sttRec=null; if(e.error!=='aborted') showToast('⚠️ Errore: '+e.error,'orange'); };
+    try { rec.start(); } catch(e) { _sttActive=false; }
+  } catch(e) { console.warn('Voice error:',e); showToast('⚠️ Errore comandi vocali','orange'); }
+}
+
+function _processVoicePED(t) {
+  if (t.indexOf('arresto')!==-1||t.indexOf('rcp')!==-1) { openProto('rcp-ped'); showToast('🛑 RCP Pediatrica','green'); }
+  else if (t.indexOf('shock')!==-1) { openProto('shock'); showToast('⚠️ Shock Pediatrico','green'); }
+  else if (t.indexOf('convulsion')!==-1||t.indexOf('epiless')!==-1||t.indexOf('crisi')!==-1) { openProto('convulsioni'); showToast('⚡ Stato Epilettico','green'); }
+  else if (t.indexOf('anafilassi')!==-1||t.indexOf('allergi')!==-1) { openProto('anafilassi-ped'); showToast('🐝 Anafilassi','green'); }
+  else if (t.indexOf('croup')!==-1||t.indexOf('stridore')!==-1||t.indexOf('respiro')!==-1) { openProto('dispnea-ped'); showToast('🫁 Distress Resp.','green'); }
+  else if (t.indexOf('farmaci')!==-1||t.indexOf('dose')!==-1) { navTo('farmaci'); showToast('💊 Farmaci','green'); }
+  else if (t.indexOf('calcola')!==-1||t.indexOf('peso')!==-1) { navTo('calc'); showToast('🧮 Calcolatori','green'); }
+  else { showToast('❓ "'+t+'" non riconosciuto','orange'); }
+}
+
+// ===== TOAST =====
+function showToast(msg, type) {
+  var toast = document.getElementById('toast');
+  if (!toast) return;
+  toast.textContent = msg;
+  toast.className = 'toast-show toast-' + (type||'orange');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ toast.className=''; }, 3500);
+}
+
+// ===== CPR METRONOMO =====
+var _metroActive = false;
+var _metroTimer = null;
+var _metroCtx = null;
+var _METRO_BPM = 60000/110;
+
+function toggleMetronome(btn) {
+  if (_metroActive) _stopMetronome(btn); else _startMetronome(btn);
+}
+
+function _startMetronome(btn) {
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { showToast('⚠️ AudioContext non supportato','orange'); return; }
+    if (!_metroCtx) { try { _metroCtx = new AC(); } catch(e) { showToast('⚠️ AudioContext non disponibile','orange'); return; } }
+    if (_metroCtx.state === 'suspended') _metroCtx.resume();
+    _metroActive = true;
+    if (btn) { btn.textContent='⏹ FERMA METRONOMO'; btn.classList.add('metro-active'); }
+    (function beat(){
+      if (!_metroActive) return;
+      try {
+        var osc = _metroCtx.createOscillator();
+        var gain = _metroCtx.createGain();
+        osc.connect(gain); gain.connect(_metroCtx.destination);
+        osc.type='sine'; osc.frequency.value=800;
+        var t0=_metroCtx.currentTime;
+        gain.gain.setValueAtTime(0.65,t0);
+        gain.gain.exponentialRampToValueAtTime(0.001,t0+0.05);
+        osc.start(t0); osc.stop(t0+0.05);
+      } catch(e){}
+      var hdr=document.getElementById('header');
+      if(hdr){hdr.style.background='#5a1010';setTimeout(function(){if(_metroActive)hdr.style.background='';},110);}
+      _metroTimer=setTimeout(beat,_METRO_BPM);
+    }());
+  } catch(e) { console.warn('Metro error:',e); _metroActive=false; showToast('⚠️ Metronomo non disponibile','orange'); }
+}
+
+function _stopMetronome(btn) {
+  _metroActive=false; clearTimeout(_metroTimer);
+  var b=btn||document.querySelector('.metro-btn.metro-active');
+  if(b){b.textContent='▶️ AVVIA METRONOMO RCP (110 BPM)';b.classList.remove('metro-active');}
+  var hdr=document.getElementById('header');
+  if(hdr) hdr.style.background='';
+  if(_metroCtx){try{_metroCtx.close();}catch(e){}_metroCtx=null;}
+}
+
+// ===== SERVICE WORKER =====
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
+
+// ===== iOS TOUCH FIX =====
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('[onclick], .home-card, .proto-item, .nav-btn, .tab, .check-item, .search-result, .back-btn').forEach(function(el){
+    el.addEventListener('touchstart', function(){}, {passive:true});
+  });
+});
+
+var _touchFixed = new WeakSet();
+function _applyTouchFix(el) {
+  if (_touchFixed.has(el)) return;
+  _touchFixed.add(el);
+  el.addEventListener('touchstart', function(){}, {passive:true});
+}
+var _observer = new MutationObserver(function(mutations) {
+  mutations.forEach(function(m){
+    m.addedNodes.forEach(function(node){
+      if (node.nodeType!==1) return;
+      if (node.hasAttribute && node.hasAttribute('onclick')) _applyTouchFix(node);
+      if (node.querySelectorAll) node.querySelectorAll('[onclick],.proto-item,.check-item').forEach(_applyTouchFix);
+    });
+  });
+});
+var _contentEl = document.getElementById('content');
+if (_contentEl) _observer.observe(_contentEl, {childList:true, subtree:true});
+</script>
+</body>
+</html>
